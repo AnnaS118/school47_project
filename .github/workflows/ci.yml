@@ -23,9 +23,12 @@ jobs:
           # pip install -r requirements.txt
           
       - name: Run migrations
-        run: python manage.py migrate
+        run: |
+         cd school47_project
+         python manage.py migrate
         
       - name: Run tests and check coverage
         run: |
+          cd school47_project
           python -m coverage run manage.py test
           python -m coverage report --fail-under=0
