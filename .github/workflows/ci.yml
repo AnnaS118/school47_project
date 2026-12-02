@@ -3,11 +3,6 @@ name: CI Pipeline for School47
 on: [push, pull_request]
 
 jobs:
-  test-and-lint:name: CI Pipeline for School47
-
-on: [push, pull_request]
-
-jobs:
   test-and-lint:
     runs-on: ubuntu-latest
     
@@ -41,33 +36,5 @@ jobs:
           cd $(dirname "$MANAGE_PATH")
           SETTINGS_DIR=$(basename "$(pwd)")
           export DJANGO_SETTINGS_MODULE=${SETTINGS_DIR}.settings
-          python -m coverage run manage.py test
-          python -m coverage report --fail-under=0
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.10'
-          
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install django coverage
-          
-      - name: Run migrations
-        run: |
-          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
-          cd $(dirname "$MANAGE_PATH")
-          python manage.py migrate
-          
-      - name: Run tests and check coverage
-        run: |
-          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
-          cd $(dirname "$MANAGE_PATH")
           python -m coverage run manage.py test
           python -m coverage report --fail-under=0
