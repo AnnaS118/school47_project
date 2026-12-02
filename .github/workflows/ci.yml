@@ -20,18 +20,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install django coverage
           
-      - name: Find and Run migrations
+      - name: Run migrations
         run: |
-          # Находим папку, где лежит manage.py, и переходим в неё
-          MANAGE_DIR=$(find . -name "manage.py" -exec dirname {} \;)
-          cd $MANAGE_DIR
-          echo "Running migrations in: $(pwd)"
+          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
+          if [ -z "$MANAGE_PATH" ]; then
+            echo "Error: manage.py not found!"
+            exit 1
+          fi
+          MANAGE_DIR=$(dirname "$MANAGE_PATH")
+          echo "Found manage.py in: $MANAGE_DIR"
+          cd "$MANAGE_DIR"
           python manage.py migrate
           
       - name: Run tests and check coverage
         run: |
-          # Снова находим папку и запускаем тесты
-          MANAGE_DIR=$(find . -name "manage.py" -exec dirname {} \;)
-          cd $MANAGE_DIR
+          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
+          MANAGE_DIR=$(dirname "$MANAGE_PATH")
+          cd "$MANAGE_DIR"
           python -m coverage run manage.py test
           python -m coverage report --fail-under=0
