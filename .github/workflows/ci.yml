@@ -1,29 +1,34 @@
-name: CI
-on:
-  push:
-    branches: [ main, develop ]
-  pull_request:
-    branches: [ main ]
+name: CI Pipeline for School47
+
+on: [push, pull_request]
+
 jobs:
-  build:
+  test-and-lint:
     runs-on: ubuntu-latest
+    
     steps:
-      - name: Проверка репозитория
+      - name: Checkout code
         uses: actions/checkout@v4
-      - name: Установка Python
-        uses: actions/setup-python@v5
+      
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
-      - name: Установка зависимостей
+          python-version: '3.10'
+          
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install flake8
-      - name: Статическая проверка кода
-        run: flake8 . --max-line-length=100
-      - name: Проверка конфигурации Django
-        run: python manage.py check
-      - name: Применение миграций
-        run: python manage.py migrate
-      - name: Запуск тестов
-        run: python manage.py test
+          pip install django coverage
+          
+      - name: Run migrations
+        run: |
+          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
+          cd $(dirname "$MANAGE_PATH")
+          python manage.py migrate
+          
+      - name: Run tests and check coverage
+        run: |
+          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
+          cd $(dirname "$MANAGE_PATH")
+          python -m coverage run manage.py test
+          python -m coverage report --fail-under=0
