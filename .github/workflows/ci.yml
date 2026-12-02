@@ -22,19 +22,12 @@ jobs:
           
       - name: Run migrations
         run: |
-          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
-          cd $(dirname "$MANAGE_PATH")
-          # Автоматически определяем имя папки настроек
-          SETTINGS_DIR=$(basename "$(pwd)")
-          export DJANGO_SETTINGS_MODULE=${SETTINGS_DIR}.settings
-          echo "Using settings: $DJANGO_SETTINGS_MODULE"
+          # Явно переходим в папку проекта (замени school47_project на своё имя папки!)
+          cd school47_project
           python manage.py migrate
           
       - name: Run tests and check coverage
         run: |
-          MANAGE_PATH=$(find . -name "manage.py" -print -quit)
-          cd $(dirname "$MANAGE_PATH")
-          SETTINGS_DIR=$(basename "$(pwd)")
-          export DJANGO_SETTINGS_MODULE=${SETTINGS_DIR}.settings
+          cd school47_project
           python -m coverage run manage.py test
           python -m coverage report --fail-under=0
